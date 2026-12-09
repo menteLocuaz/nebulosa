@@ -1,0 +1,38 @@
+# Binarios generados para programas y plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Binarios de pruebas (compilados con `go test -c`)
+*.test
+
+# Archivos de cobertura de pruebas (generados por `go tool cover`)
+*.out
+coverage.*
+
+# Carpeta de dependencias (descomenta la siguiente línea si NO haces commit de vendor/)
+# vendor/
+
+# Archivo de workspace de Go (generalmente local, descomenta si no lo compartes en equipo)
+go.work
+go.work.sum
+# Archivos de entorno y configuración local
+.env
+.env.*
+
+# Carpetas comunes de compilación y distribución
+/bin/
+/dist/
+
+# Archivos de IDEs y editores
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
