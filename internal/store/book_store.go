@@ -32,8 +32,8 @@ func (s *store) GetAll() ([]*model.Book, error) {
 
 	var books []*model.Book
 	for rows.Next() {
-		var b model.Book // Inicializado como valor, no puntero nil
-		if err := rows.Scan(b.id, b.title, b.author); err != nil {
+		b := model.Book{} // Inicializado como valor, no puntero nil
+		if err := rows.Scan(&b.ID, &b.Title, &b.Author); err != nil {
 			return nil, err
 		}
 		books = append(books, &b)
@@ -48,9 +48,9 @@ func (s *store) GetAll() ([]*model.Book, error) {
 }
 
 func (s *store) GetById(id int) (*model.Book, error) {
-	q := `SELECT id, title, author FROM books WHERE id = ?`
+	q := `SELECT id, title, author FROM books WHERE id = $1`
 
-	var b model.Book // Inicializado como valor
+	b := model.Book{} // Inicializado como valor
 	err := s.db.QueryRow(q, id).Scan(&b.ID, &b.Title, &b.Author)
 	if err != nil {
 		return nil, err
@@ -59,28 +59,35 @@ func (s *store) GetById(id int) (*model.Book, error) {
 }
 
 func (s *store) Create(book *model.Book) (*model.Book, error) {
-	q := `INSERT INTO books (title, author) VALUES (?, ?)`
+	// PostgreSQL no expone LastInsertId: el id se recupera con RETURNING.
+	q := `INSERT INTO books (title, author) VALUES ($1, $2) RETURNING id`
 
-	resp, err := s.db.Exec(q, book.title, book.author)
-	if err != nil {
+	var id int
+	if err := s.db.QueryRow(q, book.Title, book.Author).Scan(&id); err != nil {
 		return nil, err
 	}
 
-	id, err := resp.LastInsertId()
-	if err != nil {
-		return nil, err
-	}
-
-	book.ID = int(id)
+	book.ID = id
 	return book, nil
 }
 
 func (s *store) Update(id int, book *model.Book) (*model.Book, error) {
-	// TODO: HACER ESTO
-	return nil, nil
+	q := `UPDATE books SET title = $1, author = $2 WHERE id = $3`
+
+	_, err := s.db.Exec(q, book.Title, book.Author, id)
+	if err != nil {
+		return nil, err
+	}
+	book.ID = id
+	return book, nil
 }
 
 func (s *store) Delete(id int) error {
-	// TODO: HACER ESTO
+	q := `DELETE FROM books WHERE id = $1`
+
+	_, err := s.db.Exec(q, id)
+	if err != nil {
+		return err
+	}
 	return nil
 }
